@@ -1,0 +1,56 @@
+<section class="page-banner">
+  <p class="eyebrow">Your kitchen</p>
+  <h1>My recipes</h1>
+  <p class="banner-text">Drafts stay private until you submit them. Approved recipes appear in the public catalog.</p>
+</section>
+
+<section class="content-section">
+  <div class="section-heading">
+    <form class="d-flex gap-2 align-items-center" [formGroup]="form" (ngSubmit)="load()">
+      <label class="form-label mb-0" for="status">Status</label>
+      <select id="status" class="form-select" formControlName="status">
+        <option value="">All</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+      <button class="btn pill btn-forest" type="submit">Filter</button>
+    </form>
+    <a class="btn pill btn-coral" routerLink="/recipes/new">Add a recipe</a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (recipes().length === 0) {
+    <div class="empty-state">
+      <h2 class="h4">Nothing here yet</h2>
+      <p class="muted-text mb-0">Create a recipe and submit it for review.</p>
+    </div>
+  } @else {
+    <div class="d-grid gap-3">
+      @for (recipe of recipes(); track recipe.id) {
+        <article class="plain-card d-flex flex-wrap justify-content-between gap-3">
+          <div>
+            @if (recipe.status !== 'Approved') {
+              <span class="card-label" [class.pending]="recipe.status === 'Pending'" [class.rejected]="recipe.status === 'Rejected'" [class.draft]="recipe.status === 'Draft'">{{ recipe.status }}</span>
+            }
+            <h2 class="h4 mt-3 mb-1">{{ recipe.title }}</h2>
+            <p class="muted-text mb-0">{{ recipe.durationInMinutes }} min · {{ recipe.difficulty }}</p>
+            @if (recipe.rejectionReason) {
+              <p class="mb-0 mt-2">{{ recipe.rejectionReason }}</p>
+            }
+          </div>
+          <div class="button-row">
+            <a class="btn pill btn-outline-forest" [routerLink]="['/recipes', recipe.id]">Open</a>
+            <a class="btn pill btn-forest" [routerLink]="['/recipes', recipe.id, 'edit']">Edit</a>
+            @if (recipe.status === 'Draft' || recipe.status === 'Rejected') {
+              <button class="btn pill btn-coral" type="button" (click)="submit(recipe.id)">Submit</button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

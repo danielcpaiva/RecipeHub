@@ -1,0 +1,146 @@
+<section class="page-banner">
+  <p class="eyebrow">Recipe</p>
+  @if (recipe(); as recipe) {
+    <h1>{{ recipe.title }}</h1>
+    <p class="banner-text">{{ recipe.description }}</p>
+  } @else {
+    <h1>Recipe</h1>
+  }
+</section>
+
+<section class="content-section">
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+  @if (notice()) {
+    <div class="alert alert-success" role="status">{{ notice() }}</div>
+  }
+
+  @if (recipe(); as recipe) {
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <span class="card-label">{{ recipe.difficulty }}</span>
+      @if (recipe.status !== 'Approved') {
+        <span class="card-label" [class.pending]="recipe.status === 'Pending'" [class.rejected]="recipe.status === 'Rejected'" [class.draft]="recipe.status === 'Draft'">
+          {{ recipe.status }}
+        </span>
+      }
+      <span class="card-label">{{ recipe.durationInMinutes }} min</span>
+      <span class="card-label">Recipe author: {{ recipe.authorName }}</span>
+      @for (category of recipe.categories; track category.id) {
+        <span class="card-label">{{ category.title }}</span>
+      }
+    </div>
+
+    <p class="muted-text">
+      @if (recipe.averageRating === null || recipe.ratingCount === 0) {
+        No ratings yet
+      } @else {
+        {{ recipe.averageRating.toFixed(1) }} from {{ recipe.ratingCount }} ratings
+      }
+    </p>
+
+    @if (recipe.rejectionReason) {
+      <div class="alert alert-warning">Rejected: {{ recipe.rejectionReason }}</div>
+    }
+
+    <div class="button-row mb-4">
+      @if (canManage()) {
+        <a class="btn pill btn-forest" [routerLink]="['/recipes', recipe.id, 'edit']">Edit</a>
+        <button class="btn pill btn-outline-forest" type="button" (click)="remove()">Delete</button>
+      }
+      @if (canSubmit()) {
+        <button class="btn pill btn-coral" type="button" (click)="submitRecipe()">Submit for review</button>
+      }
+      @if (auth.user() && recipe.status === 'Approved') {
+        <button class="btn pill btn-outline-forest" type="button" (click)="toggleFavorite()">
+          {{ isFavorite() ? 'Remove favorite' : 'Save favorite' }}
+        </button>
+      }
+    </div>
+
+    <div class="split">
+      <article class="plain-card">
+        <h2 class="h4">Ingredients</h2>
+        <ul class="mb-0">
+          @for (ingredient of recipe.ingredients; track $index) {
+            <li>{{ ingredient.quantity }} {{ ingredient.unit }} {{ ingredient.title }}</li>
+          }
+        </ul>
+      </article>
+      <article class="plain-card">
+        <h2 class="h4">Method</h2>
+        @if (recipe.instructions) {
+          <p>{{ recipe.instructions }}</p>
+        }
+        <ol class="mb-0">
+          @for (step of recipe.steps; track step.order) {
+            <li>
+              <strong>{{ step.title }}</strong>
+              <div>{{ step.description }}</div>
+            </li>
+          }
+        </ol>
+      </article>
+    </div>
+
+    @if (auth.isAdmin() && recipe.status === 'Pending') {
+      <section class="plain-card mt-4">
+        <h2 class="h4">Review</h2>
+        <div class="button-row mb-3">
+          <button class="btn pill btn-forest" type="button" (click)="approve()">Approve</button>
+        </div>
+        <form [formGroup]="rejectForm" (ngSubmit)="reject()">
+          <label class="form-label" for="reason">Rejection reason</label>
+          <textarea id="reason" class="form-control mb-2" rows="3" formControlName="reason"></textarea>
+          @if (rejectForm.controls.reason.touched && rejectForm.controls.reason.invalid) {
+            <div class="form-text text-danger mb-2">Enter a reason, up to 500 characters.</div>
+          }
+          <button class="btn pill btn-coral" type="submit">Reject</button>
+        </form>
+      </section>
+    }
+
+    @if (auth.user() && recipe.status === 'Approved') {
+      <section class="plain-card mt-4">
+        <h2 class="h4">Your rating</h2>
+        <div class="star-row" role="group" aria-label="Rate this recipe">
+          @for (star of stars; track star) {
+            <button type="button" (click)="rate(star)">{{ star }}</button>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="mt-4">
+      <h2 class="h4">Comments</h2>
+      @if (comments().length === 0) {
+        <p class="muted-text">No comments yet.</p>
+      }
+      @for (comment of comments(); track comment.id) {
+        <article class="line-card">
+          <div class="d-flex justify-content-between gap-3">
+            <strong>{{ comment.userName }}</strong>
+            <span class="muted-text">{{ comment.createdAt | date: 'medium' }}</span>
+          </div>
+          <p class="mb-2">{{ comment.text }}</p>
+          @if (canDeleteComment(comment)) {
+            <button class="btn btn-sm pill btn-outline-forest" type="button" (click)="removeComment(comment.id)">Delete</button>
+          }
+        </article>
+      }
+
+      @if (auth.user() && recipe.status === 'Approved') {
+        <form class="form-card mt-3" [formGroup]="commentForm" (ngSubmit)="addComment()">
+          <label class="form-label" for="comment">Add a comment</label>
+          <textarea id="comment" class="form-control" rows="3" formControlName="text"></textarea>
+          @if (commentForm.controls.text.touched && commentForm.controls.text.invalid) {
+            <div class="form-text text-danger">Write a comment, up to 1000 characters.</div>
+          }
+          <button class="btn pill btn-coral mt-3" type="submit">Publish</button>
+        </form>
+      } @else if (!auth.user()) {
+        <p class="muted-text"> <a routerLink="/login">Sign in</a> to comment, rate, and save favorites.</p>
+      }
+    </section>
+  }
+</section>

@@ -1,0 +1,81 @@
+<section class="hero">
+  <div>
+    <p class="eyebrow">RecipeHub</p>
+    <h1 class="display-4">Home cooking, written down.</h1>
+    <p class="hero-text">
+      Read published dishes, keep a short list of favorites, and send your own recipe when it is ready for review.
+    </p>
+    <div class="button-row mt-4">
+      @if (auth.user()) {
+        <a class="btn pill btn-coral" routerLink="/recipes/new">Add a recipe</a>
+      } @else {
+        <a class="btn pill btn-coral" routerLink="/register">Create an account</a>
+        <a class="btn pill btn-outline-light" routerLink="/login">Sign in</a>
+      }
+    </div>
+  </div>
+  <aside class="preview-card">
+    <p class="small text-uppercase fw-bold text-secondary mb-2">In the kitchen</p>
+    <h2 class="h4">Narrow the shelf</h2>
+    <p class="mb-0 muted-text">Look up a name, an ingredient, a course, a skill level, or a time limit.</p>
+  </aside>
+</section>
+
+<section class="content-section">
+  <form class="filter-card mb-4" [formGroup]="form" (ngSubmit)="search()">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="title">Title</label>
+        <input id="title" class="form-control" formControlName="title" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="ingredient">Ingredient</label>
+        <input id="ingredient" class="form-control" formControlName="ingredient" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="category">Category</label>
+        <select id="category" class="form-select" formControlName="categoryId">
+          <option value="">Any</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.title }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="difficulty">Difficulty</label>
+        <select id="difficulty" class="form-select" formControlName="difficulty">
+          <option value="">Any</option>
+          @for (difficulty of difficulties; track difficulty) {
+            <option [value]="difficulty">{{ difficulty }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="maxDuration">Max minutes</label>
+        <input id="maxDuration" class="form-control" type="number" min="1" formControlName="maxDuration" />
+      </div>
+      <div class="col-md-4 d-flex align-items-end gap-2">
+        <button class="btn pill btn-forest" type="submit">Search</button>
+        <button class="btn pill btn-outline-forest" type="button" (click)="clear()">Clear</button>
+      </div>
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+  @if (isLoading()) {
+    <p class="muted-text">Loading recipes…</p>
+  } @else if (recipes().length === 0) {
+    <div class="empty-state">
+      <h2 class="h4">No recipes match</h2>
+      <p class="muted-text mb-0">Try another ingredient or a wider duration.</p>
+    </div>
+  } @else {
+    <div class="card-grid">
+      @for (recipe of recipes(); track recipe.id) {
+        <app-recipe-card [recipe]="recipe" />
+      }
+    </div>
+  }
+</section>

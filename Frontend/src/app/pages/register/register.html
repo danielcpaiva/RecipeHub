@@ -1,0 +1,59 @@
+<section class="page-banner">
+  <p class="eyebrow">RecipeHub</p>
+  <h1>Join the kitchen</h1>
+  <p class="banner-text">With an account you can write recipes, leave notes, and save dishes for later.</p>
+</section>
+
+<section class="content-section">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (errorMessage()) {
+          <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="name">Name</label>
+          <input id="name" class="form-control" type="text" formControlName="name" autocomplete="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <div class="form-text text-danger">Enter a name between 2 and 80 characters.</div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input id="email" class="form-control" type="email" formControlName="email" autocomplete="email" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <div class="form-text text-danger">Enter a valid email.</div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input id="username" class="form-control" type="text" formControlName="username" autocomplete="username" />
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <div class="form-text text-danger">Use 3 to 20 letters or numbers, with no spaces.</div>
+          }
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input id="password" class="form-control" type="password" formControlName="password" autocomplete="new-password" />
+          <div class="form-text">
+            At least 8 characters, with uppercase, lowercase, a number, and a special character.
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <div class="form-text text-danger">
+              Use at least 8 characters, with uppercase, lowercase, a number, and a special character.
+            </div>
+          }
+        </div>
+
+        <button class="btn pill btn-coral w-100" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Creating account…' : 'Create account' }}
+        </button>
+        <p class="text-center mt-4 mb-0"><a routerLink="/login">Back to sign in</a></p>
+      </form>
+    </div>
+  </div>
+</section>

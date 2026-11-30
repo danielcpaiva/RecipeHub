@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rumos.RecipeHub.Data/Rumos.RecipeHub.Data.csproj" />
+    <Project Path="src/Rumos.RecipeHub.Domain/Rumos.RecipeHub.Domain.csproj" />
+    <Project Path="src/Rumos.RecipeHub.IoC/Rumos.RecipeHub.IoC.csproj" />
+    <Project Path="src/Rumos.RecipeHub.Services/Rumos.RecipeHub.Services.csproj" />
+    <Project Path="src/Rumos.RecipeHub.Tests/Rumos.RecipeHub.Tests.csproj" />
+    <Project Path="src/Rumos.RecipeHub.WebAPI/Rumos.RecipeHub.WebAPI.csproj" />
+  </Folder>
+</Solution>

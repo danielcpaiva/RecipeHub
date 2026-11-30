@@ -1,0 +1,25 @@
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="logo" routerLink="/">
+      <span class="logo-mark" aria-hidden="true">R</span>
+      RecipeHub
+    </a>
+    <ul class="nav-list">
+      <li><a class="nav-link" routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }">Recipes</a></li>
+      @if (auth.user()) {
+        <li><a class="nav-link" routerLink="/mine" routerLinkActive="current">My recipes</a></li>
+        <li><a class="nav-link" routerLink="/favorites" routerLinkActive="current">Favorites</a></li>
+        <li><a class="nav-link" routerLink="/profile" routerLinkActive="current">Profile</a></li>
+        @if (auth.isAdmin()) {
+          <li><a class="nav-link" routerLink="/admin/recipes" routerLinkActive="current">Review</a></li>
+          <li><a class="nav-link" routerLink="/admin/users" routerLinkActive="current">Users</a></li>
+          <li><a class="nav-link" routerLink="/admin/categories" routerLinkActive="current">Categories</a></li>
+        }
+        <li><button class="nav-button" type="button" (click)="logOff()">Log off</button></li>
+      } @else {
+        <li><a class="nav-link" routerLink="/login" routerLinkActive="current">Sign in</a></li>
+        <li><a class="nav-link" routerLink="/register" routerLinkActive="current">Register</a></li>
+      }
+    </ul>
+  </nav>
+</header>

@@ -1,0 +1,44 @@
+<section class="page-banner">
+  <p class="eyebrow">Back office</p>
+  <h1>Categories</h1>
+  <p class="banner-text">Recipes pick from this list. A category used by a recipe cannot be deleted.</p>
+</section>
+
+<section class="content-section">
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <form class="filter-card mb-4" [formGroup]="createForm" (ngSubmit)="create()">
+    <label class="form-label" for="new-category">New category</label>
+    <div class="d-flex flex-wrap gap-2">
+      <input id="new-category" class="form-control" formControlName="title" />
+      <button class="btn pill btn-coral" type="submit">Add</button>
+    </div>
+    @if (createForm.controls.title.touched && createForm.controls.title.invalid) {
+      <div class="form-text text-danger">Enter a title, up to 60 characters.</div>
+    }
+  </form>
+
+  <div class="d-grid gap-3">
+    @for (category of categories(); track category.id) {
+      <article class="plain-card">
+        @if (editingId() === category.id) {
+          <form class="d-flex flex-wrap gap-2" [formGroup]="editForm" (ngSubmit)="saveEdit(category.id)">
+            <input class="form-control" formControlName="title" [attr.aria-label]="'Rename ' + category.title" />
+            <button class="btn pill btn-forest" type="submit">Save</button>
+            <button class="btn pill btn-outline-forest" type="button" (click)="editingId.set(null)">Cancel</button>
+          </form>
+        } @else {
+          <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+            <h2 class="h5 mb-0">{{ category.title }}</h2>
+            <div class="button-row">
+              <button class="btn pill btn-outline-forest" type="button" (click)="startEdit(category)">Rename</button>
+              <button class="btn pill btn-outline-forest" type="button" (click)="remove(category)">Delete</button>
+            </div>
+          </div>
+        }
+      </article>
+    }
+  </div>
+</section>

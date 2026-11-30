@@ -1,0 +1,136 @@
+<section class="page-banner">
+  <p class="eyebrow">Recipe</p>
+  <h1>{{ recipeId() ? 'Edit recipe' : 'New recipe' }}</h1>
+  <p class="banner-text">Add the ingredients, the method, and at least one category. Submit it when it is ready for review.</p>
+</section>
+
+<section class="content-section">
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <form class="form-card" [formGroup]="form" (ngSubmit)="save(false)">
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label" for="recipe-title">Title</label>
+        <input id="recipe-title" class="form-control" formControlName="title" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <div class="form-text text-danger">Enter a title, up to 120 characters.</div>
+        }
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="duration">Duration (minutes)</label>
+        <input id="duration" class="form-control" type="number" min="1" formControlName="durationInMinutes" />
+        @if (form.controls.durationInMinutes.touched && form.controls.durationInMinutes.invalid) {
+          <div class="form-text text-danger">Duration must be greater than zero.</div>
+        }
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="description">Description</label>
+        <textarea id="description" class="form-control" rows="3" formControlName="description"></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <div class="form-text text-danger">Enter a description, up to 2000 characters.</div>
+        }
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="recipe-difficulty">Difficulty</label>
+        <select id="recipe-difficulty" class="form-select" formControlName="difficulty">
+          @for (difficulty of difficulties; track difficulty) {
+            <option [value]="difficulty">{{ difficulty }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="instructions">Instructions</label>
+        <textarea id="instructions" class="form-control" rows="5" formControlName="instructions"></textarea>
+        <div class="form-text">Required before the recipe can be submitted. Up to 8000 characters.</div>
+        @if (form.controls.instructions.touched && form.controls.instructions.invalid) {
+          <div class="form-text text-danger">Instructions are required to submit this recipe.</div>
+        }
+      </div>
+    </div>
+
+    <fieldset class="mt-4">
+      <legend class="h5">Categories</legend>
+      <div class="check-list">
+        @for (category of categories(); track category.id) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="categoryChecked(category.id)"
+              (change)="toggleCategory(category.id, $any($event.target).checked)"
+            />
+            {{ category.title }}
+          </label>
+        }
+      </div>
+      @if (form.controls.categoryIds.touched && form.controls.categoryIds.invalid) {
+        <div class="form-text text-danger">Choose at least one category.</div>
+      }
+    </fieldset>
+
+    <fieldset class="mt-4" formArrayName="ingredients">
+      <legend class="h5">Ingredients</legend>
+      @for (ingredient of form.controls.ingredients.controls; track $index) {
+        <div class="line-card" [formGroupName]="$index">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label class="form-label" [attr.for]="'ingredient-title-' + $index">Ingredient</label>
+              <input class="form-control" [id]="'ingredient-title-' + $index" formControlName="title" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" [attr.for]="'ingredient-qty-' + $index">Quantity</label>
+              <input class="form-control" [id]="'ingredient-qty-' + $index" type="number" min="0.01" step="any" formControlName="quantity" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" [attr.for]="'ingredient-unit-' + $index">Unit</label>
+              <select class="form-select" [id]="'ingredient-unit-' + $index" formControlName="unit">
+                @for (unit of units; track unit) {
+                  <option [value]="unit">{{ unit }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+              <button class="btn btn-outline-forest" type="button" (click)="removeIngredient($index)" [disabled]="form.controls.ingredients.length === 1">×</button>
+            </div>
+          </div>
+          @if (ingredient.touched && ingredient.invalid) {
+            <div class="form-text text-danger">Each ingredient needs a name (max 80) and a quantity above zero.</div>
+          }
+        </div>
+      }
+      <button class="btn pill btn-outline-forest" type="button" (click)="addIngredient()">Add ingredient</button>
+    </fieldset>
+
+    <fieldset class="mt-4" formArrayName="steps">
+      <legend class="h5">Steps</legend>
+      @for (step of form.controls.steps.controls; track $index) {
+        <div class="line-card" [formGroupName]="$index">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" [attr.for]="'step-title-' + $index">Step {{ $index + 1 }}</label>
+              <input class="form-control" [id]="'step-title-' + $index" formControlName="title" />
+            </div>
+            <div class="col-md-7">
+              <label class="form-label" [attr.for]="'step-description-' + $index">Description</label>
+              <input class="form-control" [id]="'step-description-' + $index" formControlName="description" />
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+              <button class="btn btn-outline-forest" type="button" (click)="removeStep($index)">×</button>
+            </div>
+          </div>
+          @if (step.touched && step.invalid) {
+            <div class="form-text text-danger">A step needs both a title (max 120) and a description (max 2000), or leave it blank.</div>
+          }
+        </div>
+      }
+      <button class="btn pill btn-outline-forest" type="button" (click)="addStep()">Add step</button>
+    </fieldset>
+
+    <div class="button-row mt-4">
+      <button class="btn pill btn-forest" type="submit" [disabled]="isSubmitting()">Save</button>
+      <button class="btn pill btn-coral" type="button" [disabled]="isSubmitting()" (click)="save(true)">Save and submit</button>
+      <a class="btn pill btn-outline-forest" routerLink="/mine">Cancel</a>
+    </div>
+  </form>
+</section>

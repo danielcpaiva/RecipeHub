@@ -1,0 +1,52 @@
+<section class="page-banner">
+  <p class="eyebrow">Back office</p>
+  <h1>Users</h1>
+  <p class="banner-text">Block an account when it should no longer comment, rate, or publish. Delete removes the account and the recipes that person published.</p>
+</section>
+
+<section class="content-section">
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <div class="plain-card table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.isBlocked ? 'Blocked' : 'Active' }}</td>
+            <td class="text-end">
+              @if (!isSelf(user.id)) {
+                <div class="user-actions">
+                  <button
+                    class="btn pill btn-sm"
+                    [class.btn-green]="user.isBlocked"
+                    [class.btn-violet]="!user.isBlocked"
+                    type="button"
+                    (click)="toggleBlock(user)">
+                    {{ user.isBlocked ? 'Unblock' : 'Block' }}
+                  </button>
+                  <button class="btn pill btn-red btn-sm" type="button" (click)="remove(user)">Delete</button>
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

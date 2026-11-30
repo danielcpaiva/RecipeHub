@@ -1,0 +1,34 @@
+<section class="page-banner">
+  <p class="eyebrow">Saved</p>
+  <h1>Favorites</h1>
+  <p class="banner-text">Recipes you want to cook again.</p>
+</section>
+
+<section class="content-section">
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+  @if (favorites().length === 0) {
+    <div class="empty-state">
+      <h2 class="h4">No favorites yet</h2>
+      <p class="mb-0"><a routerLink="/">Browse recipes</a> and save the ones you like.</p>
+    </div>
+  } @else {
+    <div class="d-grid gap-3">
+      @for (favorite of favorites(); track favorite.id) {
+        <article class="plain-card d-flex flex-wrap justify-content-between gap-3 align-items-center">
+          <div>
+            <h2 class="h4 mb-1">{{ favorite.recipeTitle }}</h2>
+            @if (favorite.recipeStatus !== 'Approved') {
+              <p class="muted-text mb-0">{{ favorite.recipeStatus }}</p>
+            }
+          </div>
+          <div class="button-row">
+            <a class="btn pill btn-forest" [routerLink]="['/recipes', favorite.recipeId]">Open</a>
+            <button class="btn pill btn-outline-forest" type="button" (click)="remove(favorite.recipeId)">Remove</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

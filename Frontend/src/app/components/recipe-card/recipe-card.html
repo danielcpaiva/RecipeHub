@@ -1,0 +1,29 @@
+<a class="recipe-card" [routerLink]="['/recipes', recipe().id]">
+  <div class="d-flex justify-content-between gap-2">
+    <span class="card-label">{{ recipe().difficulty }}</span>
+    @if (showStatus() && recipe().status !== 'Approved') {
+      <span
+        class="card-label"
+        [class.pending]="recipe().status === 'Pending'"
+        [class.rejected]="recipe().status === 'Rejected'"
+        [class.draft]="recipe().status === 'Draft'"
+      >
+        {{ recipe().status }}
+      </span>
+    }
+  </div>
+  <h2 class="h4 mb-0">{{ recipe().title }}</h2>
+  <p class="muted-text mb-0">{{ recipe().description }}</p>
+  <p class="meta-row">
+    <span>{{ recipe().durationInMinutes }} min</span>
+    <span>{{ recipe().authorName }}</span>
+    <span>{{ ratingLabel() }}</span>
+  </p>
+  @if (recipe().categories.length > 0) {
+    <p class="meta-row mb-0">
+      @for (category of recipe().categories; track category.id) {
+        <span>{{ category.title }}</span>
+      }
+    </p>
+  }
+</a>

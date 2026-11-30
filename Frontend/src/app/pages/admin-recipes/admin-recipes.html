@@ -1,0 +1,55 @@
+<section class="page-banner">
+  <p class="eyebrow">Back office</p>
+  <h1>Review recipes</h1>
+  <p class="banner-text">Approve pending dishes or send them back with a reason. You can edit every field.</p>
+</section>
+
+<section class="content-section">
+  <form class="filter-card mb-4 d-flex flex-wrap gap-2 align-items-end" [formGroup]="filters" (ngSubmit)="load()">
+    <div>
+      <label class="form-label" for="admin-status">Status</label>
+      <select id="admin-status" class="form-select" formControlName="status">
+        <option value="">All</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+    <button class="btn pill btn-forest" type="submit">Show</button>
+  </form>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <div class="d-grid gap-3">
+    @for (recipe of recipes(); track recipe.id) {
+      <article class="plain-card">
+        <div>
+          <span class="card-label" [class.pending]="recipe.status === 'Pending'" [class.rejected]="recipe.status === 'Rejected'" [class.draft]="recipe.status === 'Draft'">{{ recipe.status }}</span>
+          <h2 class="h4 mt-3 mb-1">{{ recipe.title }}</h2>
+          <p class="muted-text mb-0">{{ recipe.authorName }} · {{ recipe.difficulty }} · {{ recipe.durationInMinutes }} min</p>
+        </div>
+        <div class="review-actions">
+          <a class="btn pill btn-sky" [routerLink]="['/recipes', recipe.id, 'edit']">Edit</a>
+          <button class="btn pill btn-red" type="button" (click)="remove(recipe)">Delete</button>
+          <a class="btn pill btn-green" [routerLink]="['/recipes', recipe.id]">Open</a>
+          @if (recipe.status === 'Pending') {
+            <button class="btn pill btn-amber" type="button" (click)="approve(recipe.id)">Approve</button>
+            <button class="btn pill btn-violet" type="button" (click)="startReject(recipe.id)">Reject</button>
+          }
+        </div>
+        @if (rejectingId() === recipe.id) {
+          <form class="mt-3" [formGroup]="rejectForm" (ngSubmit)="reject(recipe.id)">
+            <label class="form-label" [attr.for]="'reason-' + recipe.id">Reason</label>
+            <textarea class="form-control" [id]="'reason-' + recipe.id" rows="2" formControlName="reason"></textarea>
+            @if (rejectForm.controls.reason.touched && rejectForm.controls.reason.invalid) {
+              <div class="form-text text-danger">Enter a reason, up to 500 characters.</div>
+            }
+            <button class="btn pill btn-coral mt-2" type="submit">Confirm rejection</button>
+          </form>
+        }
+      </article>
+    }
+  </div>
+</section>

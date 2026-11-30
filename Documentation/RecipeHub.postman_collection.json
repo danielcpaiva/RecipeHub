@@ -1,0 +1,524 @@
+{
+  "info": {
+    "name": "RecipeHub",
+    "description": "Collection para testar a API RecipeHub.\n\n1. Corre o backend (`dotnet run` em `Backend/src/Rumos.RecipeHub.WebAPI`).\n2. Importa esta collection no Postman.\n3. Se o certificado de desenvolvimento não for de confiança, desativa a verificação SSL no Postman.\n4. Corre **Auth / Login (admin)** ou **Auth / Login (utilizador)**. O script guarda `token` e `userId`.\n5. Os pedidos autenticados usam `Authorization: Bearer {{token}}`.\n\nVariáveis da collection:\n- `baseUrl` — por omissão `https://localhost:7037`\n- `token` — preenchido pelo login\n- `userId` — preenchido pelo login\n- `categoryId`, `recipeId`, `commentId`, `targetUserId` — ids usados nos pedidos seguintes\n\nCom a base acabada de semear, as palavras-passe são `Password123!`. As primeiras receitas ficam, por ordem: Caldo verde (aprovada), Bacalhau à Brás (aprovada), Mousse (aprovada), Arroz de marisco (pendente), Sumo de laranja (rascunho), Bolo de banana (rejeitada).\n\nOs enums vão como texto: dificuldade `Easy`, `Medium`, `Moderate`, `Hard`; estado `Draft`, `Pending`, `Approved`, `Rejected`; unidades `Grams`, `Kilograms`, `Liters`, `Milliliters`, `Units`. Papéis: `User` e `Admin`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:7037" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "1" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "recipeId", "value": "1" },
+    { "key": "commentId", "value": "1" },
+    { "key": "targetUserId", "value": "4" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "    pm.collectionVariables.set('token', body.accessToken);",
+                  "}",
+                  "if (body.user && body.user.id) {",
+                  "    pm.collectionVariables.set('userId', String(body.user.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Password123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Público. Guarda o token de administrador. Conta alternativa: `sofia` / `Password123!`."
+          }
+        },
+        {
+          "name": "Login (utilizador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "    pm.collectionVariables.set('token', body.accessToken);",
+                  "}",
+                  "if (body.user && body.user.id) {",
+                  "    pm.collectionVariables.set('userId', String(body.user.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"Password123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Público. Substitui o token pelo da conta `ana`. A conta `carla` está bloqueada e o login falha."
+          }
+        },
+        {
+          "name": "Registar",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Novo Utilizador\",\n  \"email\": \"novo@recipehub.local\",\n  \"username\": \"novo\",\n  \"password\": \"Password123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Público. Cria uma conta com papel User. A palavra-passe precisa de 8 caracteres, maiúscula, minúscula, número e símbolo. Muda o email e o username se a conta já existir."
+          }
+        },
+        {
+          "name": "Eu",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Autenticado. Devolve o id, o nome, o username e o papel do token atual."
+          }
+        },
+        {
+          "name": "Verificar admin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/admin-check",
+            "description": "Só Admin. Confirma que o token tem o papel de administrador."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Listar categorias",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/categories",
+            "description": "Público."
+          }
+        },
+        {
+          "name": "Obter categoria",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+            "description": "Público."
+          }
+        },
+        {
+          "name": "Criar categoria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) {",
+                  "    pm.collectionVariables.set('categoryId', String(body.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Petiscos\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/categories",
+            "description": "Só Admin. Guarda o id criado em `categoryId`. O título tem de ser único."
+          }
+        },
+        {
+          "name": "Atualizar categoria",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Petiscos da casa\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+            "description": "Só Admin. Resposta 204."
+          }
+        },
+        {
+          "name": "Apagar categoria",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+            "description": "Só Admin. Resposta 204. Apaga a categoria em `categoryId`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recipes",
+      "item": [
+        {
+          "name": "Pesquisar receitas",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes?title=caldo&categoryId=1&difficulty=Easy&maxDuration=60&ingredient=batata&mine=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recipes"],
+              "query": [
+                { "key": "title", "value": "caldo" },
+                { "key": "categoryId", "value": "1" },
+                { "key": "difficulty", "value": "Easy", "description": "Easy, Medium, Moderate ou Hard" },
+                { "key": "maxDuration", "value": "60" },
+                { "key": "ingredient", "value": "batata" },
+                { "key": "status", "value": "Approved", "description": "Draft, Pending, Approved ou Rejected. Sem sessão só devolve aprovadas.", "disabled": true },
+                { "key": "mine", "value": "false", "description": "true exige autenticação e limita às receitas do utilizador." }
+              ]
+            },
+            "description": "Público. Sem sessão ou com um utilizador normal, só devolve receitas aprovadas. Com um admin, o filtro `status` passa a aplicar-se. Com `mine=true` é preciso token."
+          }
+        },
+        {
+          "name": "Listar todas (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/recipes/all",
+            "description": "Só Admin. Inclui rascunhos, pendentes, aprovadas e rejeitadas."
+          }
+        },
+        {
+          "name": "Obter receita",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}",
+            "description": "Público para receitas aprovadas. Rascunhos, pendentes e rejeitadas só são visíveis ao autor ou a um admin."
+          }
+        },
+        {
+          "name": "Criar receita",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) {",
+                  "    pm.collectionVariables.set('recipeId', String(body.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tosta mista\",\n  \"description\": \"Sandes quente de fiambre e queijo.\",\n  \"instructions\": \"Aquece a frigideira antes de barrar o pão.\",\n  \"durationInMinutes\": 15,\n  \"difficulty\": \"Easy\",\n  \"categoryIds\": [{{categoryId}}],\n  \"ingredients\": [\n    { \"title\": \"Pão de forma\", \"quantity\": 2, \"unit\": \"Units\" },\n    { \"title\": \"Queijo\", \"quantity\": 40, \"unit\": \"Grams\" },\n    { \"title\": \"Fiambre\", \"quantity\": 2, \"unit\": \"Units\" }\n  ],\n  \"steps\": [\n    { \"title\": \"Montar\", \"description\": \"Recheia o pão com queijo e fiambre.\", \"order\": 1 },\n    { \"title\": \"Tostar\", \"description\": \"Doura dos dois lados em lume brando.\", \"order\": 2 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recipes",
+            "description": "Autenticado. A receita nasce em rascunho e fica associada ao utilizador do token. Guarda o id em `recipeId`. `categoryIds` tem de referir categorias existentes."
+          }
+        },
+        {
+          "name": "Atualizar receita",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tosta mista no forno\",\n  \"description\": \"Sandes quente de fiambre e queijo.\",\n  \"instructions\": \"Leva ao forno até o queijo derreter.\",\n  \"durationInMinutes\": 12,\n  \"difficulty\": \"Easy\",\n  \"categoryIds\": [{{categoryId}}],\n  \"ingredients\": [\n    { \"title\": \"Pão de forma\", \"quantity\": 2, \"unit\": \"Units\" },\n    { \"title\": \"Queijo\", \"quantity\": 50, \"unit\": \"Grams\" }\n  ],\n  \"steps\": [\n    { \"title\": \"Forno\", \"description\": \"Leva a forno quente cerca de 8 minutos.\", \"order\": 1 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}",
+            "description": "Autor ou admin. Resposta 204. Uma receita aprovada volta a rascunho quando é editada."
+          }
+        },
+        {
+          "name": "Submeter receita",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/submit",
+            "description": "Autor ou admin. Passa a receita de rascunho (ou rejeitada) para pendente. Resposta 204."
+          }
+        },
+        {
+          "name": "Aprovar receita",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/approve",
+            "description": "Só Admin. A receita tem de estar pendente. Na base semeada, o Arroz de marisco é o candidato natural. Resposta 204."
+          }
+        },
+        {
+          "name": "Rejeitar receita",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Faltam quantidades nos ingredientes.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/reject",
+            "description": "Só Admin. A receita tem de estar pendente e o motivo é obrigatório. Resposta 204."
+          }
+        },
+        {
+          "name": "Apagar receita",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}",
+            "description": "Autor ou admin. Resposta 204."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments, ratings and favorites",
+      "item": [
+        {
+          "name": "Listar comentários",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/comments",
+            "description": "Público. A receita tem de ser visível para quem pede."
+          }
+        },
+        {
+          "name": "Criar comentário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) {",
+                  "    pm.collectionVariables.set('commentId', String(body.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Ficou muito bom ao jantar.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/comments",
+            "description": "Autenticado. Só em receitas aprovadas. Guarda o id em `commentId`."
+          }
+        },
+        {
+          "name": "Apagar comentário",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/comments/{{commentId}}",
+            "description": "Autor do comentário ou admin. Resposta 204."
+          }
+        },
+        {
+          "name": "Avaliar receita",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/rating",
+            "description": "Autenticado. Valor de 1 a 5, só em receitas aprovadas, e o autor não avalia a própria receita. Voltar a avaliar substitui a nota anterior."
+          }
+        },
+        {
+          "name": "Adicionar favorito",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/favorite",
+            "description": "Autenticado. Só receitas aprovadas."
+          }
+        },
+        {
+          "name": "Remover favorito",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}/favorite",
+            "description": "Autenticado. Resposta 204."
+          }
+        },
+        {
+          "name": "Listar os meus favoritos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/favorites",
+            "description": "Autenticado. Favoritos do utilizador do token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Listar utilizadores",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/users",
+            "description": "Só Admin."
+          }
+        },
+        {
+          "name": "Obter utilizador",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/users/{{userId}}",
+            "description": "O próprio utilizador ou um admin. `userId` é preenchido pelo login."
+          }
+        },
+        {
+          "name": "Atualizar o meu perfil",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Silva\",\n  \"email\": \"ana@recipehub.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/users/{{userId}}",
+            "description": "Só o próprio utilizador, mesmo que o token seja de admin. `password` é opcional; omite o campo para manter a palavra-passe. Resposta 204."
+          }
+        },
+        {
+          "name": "Bloquear ou desbloquear",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isBlocked\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/users/{{targetUserId}}",
+            "description": "Só Admin, e não pode ser a própria conta. `targetUserId` começa em 4. Usa `isBlocked: false` para desbloquear. Resposta 204."
+          }
+        },
+        {
+          "name": "Mudar papel",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Admin\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/users/{{targetUserId}}/role",
+            "description": "Só Admin, e não pode ser a própria conta. Papéis válidos: `User` e `Admin`. Resposta 204."
+          }
+        },
+        {
+          "name": "Apagar utilizador",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{targetUserId}}",
+            "description": "Só Admin, e não pode ser a própria conta. Falha se o utilizador ainda tiver receitas. Resposta 204."
+          }
+        }
+      ]
+    }
+  ]
+}

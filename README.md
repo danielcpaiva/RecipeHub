@@ -5,7 +5,7 @@ Aplicação de receitas com API ASP.NET Core e frontend Angular.
 ## Estrutura
 
 - Backend — API, domínio, dados e testes
-- Frontend/recipe-hub/ — aplicação Angular
+- Frontend/ — aplicação Angular (projeto recipe-hub, código em Frontend/src): catálogo, receitas, sessão e administração
 
 ## Pré-requisitos
 
@@ -36,7 +36,7 @@ A base RecipeHub é criada na primeira execução. O SQL Server tem de estar a c
 O cliente chama a API em https://localhost:7037/api. Arranca primeiro o backend.
 
 powershell
-cd Frontend\recipe-hub
+cd Frontend
 npm install
 npm start
 

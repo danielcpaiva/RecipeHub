@@ -261,6 +261,18 @@ a {
   padding: 11px 18px;
 }
 
+.recipe-actions {
+  gap: 8px;
+  align-items: center;
+}
+
+.recipe-actions .btn.pill {
+  width: 88px;
+  padding: 6px 0;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 .btn-coral {
   background-color: #b5523a;
   color: white;

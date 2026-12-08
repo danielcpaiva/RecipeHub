@@ -37,10 +37,24 @@ export class RecipeDetail implements OnInit {
   });
 
   ngOnInit(): void {
+    let navigationNotice = this.navigationNotice();
     this.route.paramMap.subscribe((params) => {
       const id = Number(params.get('id'));
       this.load(id);
+      if (navigationNotice) {
+        this.notice.set(navigationNotice);
+        navigationNotice = '';
+      }
     });
+  }
+
+  private navigationNotice(): string {
+    const state: unknown = history.state;
+    if (typeof state !== 'object' || state === null) {
+      return '';
+    }
+    const notice = (state as Record<string, unknown>)['notice'];
+    return typeof notice === 'string' ? notice : '';
   }
 
   private load(id: number): void {

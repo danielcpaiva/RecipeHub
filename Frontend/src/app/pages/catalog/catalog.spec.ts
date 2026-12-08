@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { Recipe } from '../../model/recipe';
 import { AuthService } from '../../services/auth';
 import { CategoryService } from '../../services/category';
 import { RecipeService } from '../../services/recipe';
@@ -69,6 +70,24 @@ describe('Catalog', () => {
       difficulty: 'Easy',
       maxDuration: 45,
     });
+  });
+
+  it('ignores the response of an earlier search that arrives late', async () => {
+    const { fixture, recipesApi } = await setup(false);
+    const earlier = new Subject<Recipe[]>();
+    const latest = new Subject<Recipe[]>();
+    recipesApi.search.mockReturnValueOnce(earlier).mockReturnValueOnce(latest);
+
+    fixture.componentInstance.form.controls.title.setValue('Caldo');
+    fixture.componentInstance.search();
+    fixture.componentInstance.form.controls.title.setValue('ZZRevisaoSemResultado');
+    fixture.componentInstance.search();
+    latest.next([]);
+    earlier.next([sampleRecipe()]);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.recipes()).toEqual([]);
+    expect(earlier.observed).toBe(false);
   });
 
   it('shows the server message when the catalog cannot be loaded', async () => {

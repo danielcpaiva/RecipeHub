@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
@@ -8,6 +8,7 @@ import {
   Difficulty,
   ingredientUnits,
   IngredientUnit,
+  RecipeStatus,
   RecipeWrite,
 } from '../../model/recipe';
 import { readApiError } from '../../services/api-error';
@@ -32,6 +33,11 @@ export class RecipeForm implements OnInit {
   readonly recipeId = signal<number | null>(null);
   readonly errorMessage = signal('');
   readonly isSubmitting = signal(false);
+  readonly status = signal<RecipeStatus | null>(null);
+  readonly canSubmit = computed(() => {
+    const status = this.status();
+    return status === null || status === 'Draft' || status === 'Rejected';
+  });
 
   readonly form = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(120)]],
@@ -68,20 +74,19 @@ export class RecipeForm implements OnInit {
           difficulty: recipe.difficulty,
           categoryIds: recipe.categories.map((category) => category.id),
         });
-        this.form.controls.ingredients.clear();
-        for (const ingredient of recipe.ingredients) {
-          this.form.controls.ingredients.push(
-            this.ingredientGroup(ingredient.title, ingredient.quantity, ingredient.unit),
-          );
-        }
-        this.form.controls.steps.clear();
+        this.status.set(recipe.status);
+        const ingredients = recipe.ingredients.map((ingredient) =>
+          this.ingredientGroup(ingredient.title, ingredient.quantity, ingredient.unit),
+        );
+        this.form.setControl(
+          'ingredients',
+          this.formBuilder.array(ingredients.length > 0 ? ingredients : [this.ingredientGroup()]),
+        );
         const steps = [...recipe.steps].sort((left, right) => left.order - right.order);
-        for (const step of steps) {
-          this.form.controls.steps.push(this.stepGroup(step.title, step.description));
-        }
-        if (this.form.controls.ingredients.length === 0) {
-          this.addIngredient();
-        }
+        this.form.setControl(
+          'steps',
+          this.formBuilder.array(steps.map((step) => this.stepGroup(step.title, step.description))),
+        );
       },
       error: (error: unknown) => this.errorMessage.set(readApiError(error, 'Could not load the recipe.')),
     });
@@ -137,17 +142,18 @@ export class RecipeForm implements OnInit {
 
     request.subscribe({
       next: (recipe) => {
+        if (id !== null && (recipe.status === 'Pending' || recipe.status === 'Approved')) {
+          this.openRecipe(recipe.id, 'Changes saved, recipe sent for review.');
+          return;
+        }
+
         if (!submitAfter) {
-          this.isSubmitting.set(false);
-          void this.router.navigate(['/recipes', recipe.id]);
+          this.openRecipe(recipe.id);
           return;
         }
 
         this.recipesApi.submit(recipe.id).subscribe({
-          next: () => {
-            this.isSubmitting.set(false);
-            void this.router.navigate(['/recipes', recipe.id]);
-          },
+          next: () => this.openRecipe(recipe.id, 'Recipe submitted for review.'),
           error: (error: unknown) => {
             this.isSubmitting.set(false);
             this.recipeId.set(recipe.id);
@@ -160,6 +166,15 @@ export class RecipeForm implements OnInit {
         this.errorMessage.set(readApiError(error, 'Could not save the recipe.'));
       },
     });
+  }
+
+  private openRecipe(id: number, notice?: string): void {
+    this.isSubmitting.set(false);
+    if (notice) {
+      void this.router.navigate(['/recipes', id], { state: { notice } });
+    } else {
+      void this.router.navigate(['/recipes', id]);
+    }
   }
 
   private payload(): RecipeWrite {

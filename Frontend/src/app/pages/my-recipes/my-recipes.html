@@ -42,7 +42,7 @@
               <p class="mb-0 mt-2">{{ recipe.rejectionReason }}</p>
             }
           </div>
-          <div class="button-row">
+          <div class="button-row recipe-actions">
             <a class="btn pill btn-outline-forest" [routerLink]="['/recipes', recipe.id]">Open</a>
             <a class="btn pill btn-forest" [routerLink]="['/recipes', recipe.id, 'edit']">Edit</a>
             @if (recipe.status === 'Draft' || recipe.status === 'Rejected') {

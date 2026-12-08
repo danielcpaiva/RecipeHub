@@ -69,10 +69,10 @@
       }
     </fieldset>
 
-    <fieldset class="mt-4" formArrayName="ingredients">
+    <fieldset class="mt-4">
       <legend class="h5">Ingredients</legend>
-      @for (ingredient of form.controls.ingredients.controls; track $index) {
-        <div class="line-card" [formGroupName]="$index">
+      @for (ingredient of form.controls.ingredients.controls; track ingredient) {
+        <div class="line-card" [formGroup]="ingredient">
           <div class="row g-3">
             <div class="col-md-5">
               <label class="form-label" [attr.for]="'ingredient-title-' + $index">Ingredient</label>
@@ -102,10 +102,10 @@
       <button class="btn pill btn-outline-forest" type="button" (click)="addIngredient()">Add ingredient</button>
     </fieldset>
 
-    <fieldset class="mt-4" formArrayName="steps">
+    <fieldset class="mt-4">
       <legend class="h5">Steps</legend>
-      @for (step of form.controls.steps.controls; track $index) {
-        <div class="line-card" [formGroupName]="$index">
+      @for (step of form.controls.steps.controls; track step) {
+        <div class="line-card" [formGroup]="step">
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label" [attr.for]="'step-title-' + $index">Step {{ $index + 1 }}</label>
@@ -129,7 +129,9 @@
 
     <div class="button-row mt-4">
       <button class="btn pill btn-forest" type="submit" [disabled]="isSubmitting()">Save</button>
-      <button class="btn pill btn-coral" type="button" [disabled]="isSubmitting()" (click)="save(true)">Save and submit</button>
+      @if (canSubmit()) {
+        <button class="btn pill btn-coral" type="button" [disabled]="isSubmitting()" (click)="save(true)">Save and submit</button>
+      }
       <a class="btn pill btn-outline-forest" routerLink="/mine">Cancel</a>
     </div>
   </form>
